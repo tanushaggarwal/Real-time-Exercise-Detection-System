@@ -1,0 +1,37 @@
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+
+from utils.base_exercise import BaseExercise
+
+class JumpingJacksFull(BaseExercise):
+    def __init__(self):
+        super().__init__("jumping jacks")
+        self.last_shoulder_distance = 0
+        self.direction = None
+
+    def detect_exercise(self, landmarks):
+        # Get coordinates
+        left_shoulder = landmarks['left_shoulder']
+        right_shoulder = landmarks['right_shoulder']
+        
+        # Calculate distance between shoulders
+        shoulder_distance = abs(left_shoulder[0] - right_shoulder[0])
+        
+        # Detect jumping jack motion
+        if self.last_shoulder_distance != 0:
+            if shoulder_distance > self.last_shoulder_distance + 0.05 and self.direction != "out":
+                if self.direction == "in":
+                    self.counter += 1
+                    print(f"Jumping jack count: {self.counter}")
+                self.direction = "out"
+                self.stage = "out"
+            elif shoulder_distance < self.last_shoulder_distance - 0.05 and self.direction != "in":
+                self.direction = "in"
+                self.stage = "in"
+        
+        self.last_shoulder_distance = shoulder_distance
+
+if __name__ == "__main__":
+    exercise = JumpingJacksFull()
+    exercise.run()
